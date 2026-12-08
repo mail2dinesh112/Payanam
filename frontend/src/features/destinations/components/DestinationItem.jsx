@@ -18,10 +18,23 @@ export default function DestinationItem({
 
         <div className="min-w-0">
           <p className="font-semibold text-ink">{destination.name}</p>
-          <p className="flex items-center gap-1 text-sm text-ink-2">
-            <i className="ti ti-map-pin shrink-0" />
-            <span className="truncate">{destination.location}</span>
-          </p>
+          {destination.location && (
+            <p className="flex items-center gap-1 text-sm text-ink-2">
+              <i className="ti ti-map-pin shrink-0" />
+              <span className="truncate">{destination.location}</span>
+            </p>
+          )}
+
+          {destination.maps_link && (
+            <a
+              href={destination.maps_link}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              <i className="ti ti-external-link" /> Open in Maps
+            </a>
+          )}
           {destination.description && (
             <p className="mt-1 text-xs text-ink-3">{destination.description}</p>
           )}

@@ -15,4 +15,8 @@ export const ROUTES = {
   editTrip: (tripId) => `/trips/${tripId}/edit`,
   participants: (tripId) => `/trips/${tripId}/participants`,
   expenses: (tripId) => `/trips/${tripId}/expenses`,
+  itinerary: (tripId) => `/trips/${tripId}/itinerary`,
+  map: (tripId) => `/trips/${tripId}/map`,
+  dashboard: (tripId) => `/trips/${tripId}/dashboard`,
+  history: '/history',
 };

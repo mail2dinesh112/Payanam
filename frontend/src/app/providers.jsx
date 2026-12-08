@@ -1,7 +1,12 @@
+import { ActiveTripProvider } from './activeTripContext';
+
 /**
  * Global providers live here. Routing is supplied by <RouterProvider /> in
- * App.jsx, so this wrapper is the place for future auth/theme/query providers.
+ * App.jsx. The active trip is the single context shared by every
+ * trip-dependent module.
  */
 export default function Providers({ children }) {
-  return <>{children}</>;
+  return (
+    <ActiveTripProvider>{children}</ActiveTripProvider>
+  );
 }

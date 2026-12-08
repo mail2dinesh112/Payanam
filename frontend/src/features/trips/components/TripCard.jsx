@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+import { useActiveTrip } from '../../../app/activeTripContext';
 import { ROUTES } from '../../../utils/constants';
 import { formatCurrency } from '../../../utils/formatCurrency';
 import { formatDate } from '../../../utils/formatDate';
@@ -11,11 +12,16 @@ const shortDate = (value) =>
 
 export default function TripCard({ trip }) {
   const progress = tripProgress(trip);
+  const { tripId, selectTrip } = useActiveTrip();
+  const isActive = tripId === trip.id;
 
   return (
     <Link
       to={ROUTES.tripDetails(trip.id)}
-      className="card group block overflow-hidden p-3.5 transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_10px_24px_rgba(20,30,40,0.06)]"
+      onClick={() => selectTrip(trip.id)}
+      className={`card group block overflow-hidden p-3.5 transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_10px_24px_rgba(20,30,40,0.06)] ${
+        isActive ? 'border-primary/50 ring-2 ring-primary/15' : ''
+      }`}
     >
       <div className="flex h-[72px] items-start justify-between rounded-[11px] bg-tint p-2.5">
         <TripStatusBadge trip={trip} status={trip.status} />

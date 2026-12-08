@@ -165,7 +165,22 @@ class Destination(Base):
 
     location = Column(
         String(200),
-        nullable=False
+        nullable=True
+    )
+
+    maps_link = Column(
+        String(500),
+        nullable=True
+    )
+
+    latitude = Column(
+        Numeric(10, 7),
+        nullable=True
+    )
+
+    longitude = Column(
+        Numeric(10, 7),
+        nullable=True
     )
 
     description = Column(
@@ -194,6 +209,73 @@ class Destination(Base):
     trip = relationship(
         "Trip",
         back_populates="destinations"
+    )
+
+    places = relationship(
+        "SightseeingPlace",
+        back_populates="destination",
+        cascade="all, delete-orphan",
+        order_by="SightseeingPlace.display_order"
+    )
+
+
+class SightseeingPlace(Base):
+
+    __tablename__ = "sightseeing_places"
+
+    id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4
+    )
+
+    destination_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("destinations.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    name = Column(
+        String(200),
+        nullable=False
+    )
+
+    location = Column(
+        String(200),
+        nullable=True
+    )
+
+    maps_link = Column(
+        String(500),
+        nullable=True
+    )
+
+    description = Column(
+        Text,
+        nullable=True
+    )
+
+    display_order = Column(
+        Integer,
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    updated_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False
+    )
+
+    destination = relationship(
+        "Destination",
+        back_populates="places"
     )
 
 

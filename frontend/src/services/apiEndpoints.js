@@ -47,3 +47,34 @@ export const destinationEndpoints = {
       body: { destination_ids: destinationIds },
     }),
 };
+
+export const itineraryEndpoints = {
+  get: (tripId) => apiClient(`/trips/${tripId}/itinerary`),
+
+  places: (tripId, destinationId) =>
+    apiClient(`/trips/${tripId}/destinations/${destinationId}/places`),
+
+  addPlace: (tripId, destinationId, payload) =>
+    apiClient(`/trips/${tripId}/destinations/${destinationId}/places`, {
+      method: 'POST',
+      body: payload,
+    }),
+
+  updatePlace: (tripId, destinationId, placeId, payload) =>
+    apiClient(
+      `/trips/${tripId}/destinations/${destinationId}/places/${placeId}`,
+      { method: 'PUT', body: payload },
+    ),
+
+  removePlace: (tripId, destinationId, placeId) =>
+    apiClient(
+      `/trips/${tripId}/destinations/${destinationId}/places/${placeId}`,
+      { method: 'DELETE' },
+    ),
+
+  reorderPlaces: (tripId, destinationId, placeIds) =>
+    apiClient(
+      `/trips/${tripId}/destinations/${destinationId}/places/reorder`,
+      { method: 'PATCH', body: { place_ids: placeIds } },
+    ),
+};

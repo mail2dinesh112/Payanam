@@ -1,14 +1,39 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 
-function breadcrumbs(pathname, history) {
-  const crumbs = ['Workspace', history ? 'Trip History' : 'My Trips'];
+import { useActiveTrip } from '../../app/activeTripContext';
 
-  if (pathname.includes('/participants')) crumbs.push('Participants');
-  else if (pathname.includes('/expenses')) crumbs.push('Expenses');
-  else if (pathname.includes('/new')) crumbs.push('New trip');
-  else if (pathname.endsWith('/edit')) crumbs.push('Edit trip');
-  else if (/^\/trips\/[^/]+$/.test(pathname)) crumbs.push('Trip details');
+function breadcrumbs(pathname) {
+  const isHistory = pathname === '/history';
+
+  const crumbs = ['Workspace', isHistory ? 'Trip History' : 'My Trips'];
+
+  if (isHistory) return crumbs;
+
+  if (pathname === '/' || pathname === '/dashboard') {
+    crumbs.push('Dashboard');
+  } else if (pathname.includes('/dashboard')) {
+    crumbs.push('Trip Dashboard');
+  } else if (pathname.includes('/participants')) {
+    crumbs.push('Participants');
+  } else if (pathname.includes('/expenses')) {
+    crumbs.push('Expenses');
+  } else if (pathname.includes('/itinerary')) {
+    crumbs.push('Itinerary');
+  } else if (pathname.includes('/map')) {
+    crumbs.push('Route Map');
+  } else if (pathname.includes('/new')) {
+    crumbs.push('New trip');
+  } else if (pathname.endsWith('/edit')) {
+    crumbs.push('Edit trip');
+  } else if (/^\/trips\/[^/]+$/.test(pathname)) {
+    crumbs.push('Trip details');
+  }
 
   return crumbs;
 }
@@ -18,7 +43,8 @@ export default function Topbar({ onMenu }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const history = searchParams.get('history') === 'true';
+  const { trip } = useActiveTrip();
+
   const urlSearch = searchParams.get('search') ?? '';
   const [query, setQuery] = useState(urlSearch);
 
@@ -41,7 +67,7 @@ export default function Topbar({ onMenu }) {
     }
   };
 
-  const crumbs = breadcrumbs(location.pathname, history);
+  const crumbs = breadcrumbs(location.pathname);
 
   return (
     <div className="sticky top-0 z-20 mb-5 flex items-center justify-between gap-4 border-b border-line bg-page/90 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
@@ -67,6 +93,16 @@ export default function Topbar({ onMenu }) {
             </span>
           ))}
         </div>
+
+        {trip && (
+          <Link
+            to={`/trips/${trip.id}/dashboard`}
+            className="hidden items-center gap-1.5 rounded-full bg-tint px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-tint-hover md:inline-flex"
+          >
+            <i className="ti ti-luggage" />
+            <span className="max-w-[160px] truncate">{trip.name}</span>
+          </Link>
+        )}
       </div>
 
       <div className="flex items-center gap-2">

@@ -1,0 +1,73 @@
+/* PAYANAM — Floating flight loader */
+:root {
+  --pyl-ink: #0F6E6A;     /* plane body, text */
+  --pyl-accent: #13887F;  /* speed lines */
+  --pyl-sky: #F4F7F7;     /* sky */
+  --pyl-hills: #E3F2F0;   /* shadow / tint */
+  --pyl-cloud: #FFFFFF;
+  --pyl-cream: #F4F7F7;   /* overlay backdrop */
+}
+
+.pyl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--pyl-cream);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  animation: pyl-fade 0.25s ease-out;
+}
+.pyl-body { fill: var(--pyl-ink); }
+.pyl-speedlines { fill: var(--pyl-accent); animation: pyl-speed 0.6s linear infinite; }
+.pyl-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+@keyframes pyl-speed {
+  0%   { opacity: 0.2; transform: translateX(30px); }
+  50%  { opacity: 1; }
+  100% { opacity: 0.2; transform: translateX(-30px); }
+}
+@keyframes pyl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pyl-pulse { 50% { opacity: 0.6; } }
+
+.pyl-float {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; width: 100%;
+}
+.pyl-float-flight { position: relative; display: flex; flex-direction: column; align-items: center; }
+.pyl-float-plane {
+  width: clamp(76px, 14vw, 104px); height: auto; overflow: visible;
+  transform-origin: 60% 50%; animation: pyl-float 2.4s ease-in-out infinite;
+}
+.pyl-float-shadow {
+  width: 55%; height: 6px; margin-top: 6px; border-radius: 50%;
+  background: var(--pyl-hills); animation: pyl-shadow 2.4s ease-in-out infinite;
+}
+.pyl-float-message {
+  margin: 0; font: 500 13px/1.4 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--pyl-ink); letter-spacing: 0.01em;
+}
+.pyl-dots::after {
+  content: ""; display: inline-block; width: 1.2em; text-align: left;
+  animation: pyl-dots 1.4s steps(1) infinite;
+}
+@keyframes pyl-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(-12px) rotate(-4deg); }
+  50%      { transform: translateY(-6px) rotate(-1deg); }
+  75%      { transform: translateY(-14px) rotate(-3deg); }
+}
+@keyframes pyl-shadow {
+  0%, 100% { transform: scaleX(1);    opacity: 0.9; }
+  25%, 75% { transform: scaleX(0.7);  opacity: 0.5; }
+  50%      { transform: scaleX(0.82); opacity: 0.7; }
+}
+@keyframes pyl-dots {
+  0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pyl-speedlines, .pyl-float-shadow { animation: none; }
+  .pyl-float-plane { animation: pyl-pulse 2s ease-in-out infinite; }
+}

@@ -26,10 +26,18 @@ from sqlalchemy.orm import Session
 
 from api.common.models import (
     Trip,
-    Destination
+    Destination,
+    SightseeingPlace
 )
 
 from api.common.session import get_db
+
+from api.common.location_rules import is_valid_maps_link
+
+from api.common.geo_rules import (
+    resolve_coordinates,
+    destination_navigation_url
+)
 
 # =========================================================
 # LOGGER
@@ -122,10 +130,26 @@ class DestinationRequestModel(BaseModel):
         description="Destination name"
     )
 
-    location: str = Field(
-        ...,
+    location: str | None = Field(
+        None,
         max_length=200,
-        description="Destination location"
+        description="Destination location (optional)"
+    )
+
+    maps_link: str | None = Field(
+        None,
+        max_length=500,
+        description="Google Maps link (optional)"
+    )
+
+    latitude: float | None = Field(
+        None,
+        description="Destination latitude (optional)"
+    )
+
+    longitude: float | None = Field(
+        None,
+        description="Destination longitude (optional)"
     )
 
     description: str | None = Field(
@@ -224,12 +248,36 @@ def validate_destination_request(request):
     location = (
         request.location.strip()
         if request.location
-        else ""
+        else None
     )
 
-    if not location:
+    maps_link = (
+        request.maps_link.strip()
+        if request.maps_link
+        else None
+    )
 
-        return None, "Destination location is required"
+    if not is_valid_maps_link(maps_link):
+
+        return None, "Invalid Google Maps link"
+
+    if request.latitude is not None:
+        if request.latitude < -90 or request.latitude > 90:
+
+            return None, "Latitude must be between -90 and 90"
+
+    if request.longitude is not None:
+        if request.longitude < -180 or request.longitude > 180:
+
+            return None, "Longitude must be between -180 and 180"
+
+    coordinates = resolve_coordinates(
+        request.latitude,
+        request.longitude,
+        maps_link,
+        location,
+        name
+    )
 
     description = (
         request.description.strip()
@@ -240,6 +288,9 @@ def validate_destination_request(request):
     return {
         "name": name,
         "location": location,
+        "maps_link": maps_link,
+        "latitude": coordinates[0],
+        "longitude": coordinates[1],
         "description": description
     }, None
 
@@ -288,6 +339,35 @@ def calculate_trip_status(start_date, end_date):
 # SERIALIZERS
 # =========================================================
 
+def serialize_place(place):
+
+    return {
+        "id": str(place.id),
+
+        "name": place.name,
+
+        "location": place.location,
+
+        "maps_link": place.maps_link,
+
+        "description": place.description,
+
+        "display_order": place.display_order,
+
+        "created_at": (
+            place.created_at.isoformat()
+            if place.created_at
+            else None
+        ),
+
+        "updated_at": (
+            place.updated_at.isoformat()
+            if place.updated_at
+            else None
+        )
+    }
+
+
 def serialize_destination(destination):
 
     return {
@@ -296,6 +376,31 @@ def serialize_destination(destination):
         "name": destination.name,
 
         "location": destination.location,
+
+        "maps_link": destination.maps_link,
+
+        "latitude": (
+            float(destination.latitude)
+            if destination.latitude is not None
+            else None
+        ),
+
+        "longitude": (
+            float(destination.longitude)
+            if destination.longitude is not None
+            else None
+        ),
+
+        "navigation_url": destination_navigation_url(
+            destination.name,
+            destination.latitude,
+            destination.longitude
+        ),
+
+        "places": [
+            serialize_place(place)
+            for place in destination.places
+        ],
 
         "description": destination.description,
 
@@ -1014,6 +1119,9 @@ def add_destination(
             trip_id=trip.id,
             name=values["name"],
             location=values["location"],
+            maps_link=values["maps_link"],
+            latitude=values["latitude"],
+            longitude=values["longitude"],
             description=values["description"],
             display_order=display_order
         )
@@ -1307,6 +1415,12 @@ def update_destination(
         destination.name = values["name"]
 
         destination.location = values["location"]
+
+        destination.maps_link = values["maps_link"]
+
+        destination.latitude = values["latitude"]
+
+        destination.longitude = values["longitude"]
 
         destination.description = values["description"]
 

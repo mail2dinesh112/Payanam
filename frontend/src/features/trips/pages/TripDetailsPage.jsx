@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
+import { useActiveTrip } from '../../../app/activeTripContext';
 import EmptyState from '../../../components/common/EmptyState';
 import Loader from '../../../components/common/Loader';
 import Header from '../../../components/layout/Header';
@@ -17,6 +18,7 @@ import TripStatusBadge from '../components/TripStatusBadge';
 export default function TripDetailsPage() {
   const { tripId } = useParams();
   const navigate = useNavigate();
+  const { tripId: activeTripId, clearTrip } = useActiveTrip();
 
   const [trip, setTrip] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -87,6 +89,9 @@ export default function TripDetailsPage() {
 
     try {
       await tripEndpoints.remove(tripId);
+
+      if (activeTripId === tripId) clearTrip();
+
       navigate(ROUTES.trips);
     } catch (err) {
       setActionError(err.message);
@@ -106,11 +111,20 @@ export default function TripDetailsPage() {
         subtitle="Everything about this journey, in one place."
         actions={
           <>
+            <Link to={ROUTES.dashboard(tripId)} className="btn btn-ghost">
+              <i className="ti ti-layout-dashboard" /> Dashboard
+            </Link>
             <Link to={ROUTES.participants(tripId)} className="btn btn-ghost">
               <i className="ti ti-users" /> Participants
             </Link>
             <Link to={ROUTES.expenses(tripId)} className="btn btn-ghost">
               <i className="ti ti-wallet" /> Expenses
+            </Link>
+            <Link to={ROUTES.itinerary(tripId)} className="btn btn-ghost">
+              <i className="ti ti-route" /> Itinerary
+            </Link>
+            <Link to={ROUTES.map(tripId)} className="btn btn-ghost">
+              <i className="ti ti-map" /> Route Map
             </Link>
             <Link to={ROUTES.trips} className="btn btn-ghost">
               <i className="ti ti-arrow-left" /> All trips

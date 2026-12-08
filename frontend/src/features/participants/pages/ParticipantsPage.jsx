@@ -89,8 +89,12 @@ export default function ParticipantsPage() {
             </p>
           )}
 
-          {isFamily ? (
-            <FamilyPanel
+          <div
+            id={isFamily ? 'families' : 'travelers'}
+            className="scroll-mt-24"
+          >
+            {isFamily ? (
+              <FamilyPanel
               families={participants.families}
               masterFamilies={participants.masterFamilies}
               loading={participants.loading}
@@ -112,7 +116,8 @@ export default function ParticipantsPage() {
               updateFriend={participants.updateFriend}
               removeFriend={participants.removeFriend}
             />
-          )}
+            )}
+          </div>
         </>
       )}
     </PageContainer>

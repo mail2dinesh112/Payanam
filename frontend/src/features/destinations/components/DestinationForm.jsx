@@ -53,15 +53,24 @@ export default function DestinationForm({
         />
 
         <Input
-          label="Location"
+          label="Location (optional)"
           name="location"
-          required
           placeholder="e.g. North Goa"
-          value={values.location}
+          value={values.location ?? ''}
           error={errors.location}
           onChange={(event) => setValue('location', event.target.value)}
         />
       </div>
+
+      <Input
+        label="Google Maps link (optional)"
+        name="maps_link"
+        type="url"
+        placeholder="https://maps.google.com/…"
+        value={values.maps_link ?? ''}
+        error={errors.maps_link}
+        onChange={(event) => setValue('maps_link', event.target.value)}
+      />
 
       <Input
         label="Description (optional)"

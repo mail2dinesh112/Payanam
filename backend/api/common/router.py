@@ -14,6 +14,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.trip.trip import router as trip_router
 from api.participants.participant import router as participant_router
 from api.expenses.expense import router as expense_router
+from api.itinerary.itinerary import router as itinerary_router
+from api.maps.map import router as map_router
+from api.dashboard.dashboard import router as dashboard_router
 
 
 
@@ -65,6 +68,9 @@ app = FastAPI(
 app.include_router(trip_router)
 app.include_router(participant_router)
 app.include_router(expense_router)
+app.include_router(itinerary_router)
+app.include_router(map_router)
+app.include_router(dashboard_router)
 
 
 
